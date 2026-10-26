@@ -210,7 +210,8 @@ const CRON_MARKER = 'holt:';
 export function buildCronLine(job: Job, holtPath: string): string {
   const { hour, minute } = parseWhen(job.when);
   const command = buildCommand(job, holtPath);
-  return `${minute} ${hour} * * * ${command} # ${CRON_MARKER}${job.id}`;
+  // cron treats an unescaped % as a newline, which would truncate the command.
+  return `${minute} ${hour} * * * ${command.replace(/%/g, '\\%')} # ${CRON_MARKER}${job.id}`;
 }
 
 // ---- Task Scheduler (Windows) ----
