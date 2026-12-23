@@ -238,9 +238,14 @@ function installFromSource(source: string, scope: SkillScope): boolean {
   let tempDir = ''; // temp dir to clean up (empty if none)
   try {
     if (isGitUrl(base)) {
+      if (base.startsWith('-')) {
+        console.error(c.red('\n  Refusing a source that starts with "-" (it would be read as a git option).\n'));
+        process.exitCode = 1;
+        return false;
+      }
       tempDir = mkdtempSync(join(tmpdir(), 'holt-skill-'));
       console.log(c.dim(`\n  Cloning ${base} ...`));
-      const res = spawnSync('git', ['clone', '--depth', '1', base, tempDir], { stdio: 'ignore' });
+      const res = spawnSync('git', ['clone', '--depth', '1', '--', base, tempDir], { stdio: 'ignore' });
       if (res.status !== 0) {
         console.error(c.red('  Clone failed. Check the URL and that git is installed.\n'));
         process.exitCode = 1;
